@@ -76,7 +76,7 @@ for k=1:1:kmax
     while(true)
         %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
         % Compute the NNLS problem 
-        % min_{u>=0} ||K*u - (b + t*sol_p)||_{2}^{2}
+        % min_{u(eq_set)>=0} ||K*u - (b + t*sol_p)||_{2}^{2}
         %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
 
         rhs = b + t(k)*sol_p(:,k);
@@ -85,6 +85,8 @@ for k=1:1:kmax
 
         count_NNLS = count_NNLS + 1;
         count_LSQ = count_LSQ + num_linsolve;
+
+        disp(size(R))
 
         %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
         % Compute the maximum admissible descent time over the
