@@ -2,17 +2,23 @@
 
 MATLAB code for *A fast algorithm based on differential inclusions for solving the lasso problem exactly without homotopy* by Gabriel P. Langlois and Jérôme Darbon.
 
-For a single parameter `t > 0`, Algorithm 1 solves the lasso problem
+Let $A$ be a real $m \times n$ matrix with $m \leq n$ and let $b \in \mathbb{R}^m$. For each fixed $t>0$, Algorithm 1 computes a primal-dual solution pair for the lasso problem
 
 ```math
-\min_x \frac{1}{2}\lVert Ax-b\rVert_2^2 + t\lVert x\rVert_1.
+\min_{x \in \mathbb{R}^n} \left\{\lVert x\rVert_1 + \frac{1}{2t}\lVert Ax-b\rVert_2^2\right\}.
 ```
 
-At `t = 0`, the solver computes a basis pursuit solution by minimizing the one-norm of `x` subject to `A*x = b`. The solvers accept dense and sparse real double-precision matrices.
+At $t=0$, we replace the quadratic term by the constraint $Ax=b$ and solve the basis pursuit problem
+
+```math
+\min_{x \in \mathbb{R}^n} \lVert x\rVert_1 \quad \text{subject to} \quad Ax=b.
+```
+
+If $b$ lies outside the range of $A$, Algorithm 1 returns a certificate of infeasibility.
 
 ## Get started
 
-Open the repository root in MATLAB. Run `install` once per session to add `src/` and `examples/` to the MATLAB path.
+In MATLAB, open the repository root and run `install` once per session to add `src/` and `examples/` to the MATLAB path. Supply `A` and the column vector `b` in real double precision. The matrix can be dense or sparse.
 
 ```matlab
 install
@@ -21,13 +27,23 @@ b = [3; 1];
 [x,p] = lasso_di(A,b,1)   % x = [1; 0; 1], p = [-1; 0]
 ```
 
-The primal solution `x` and dual solution `p` satisfy `A*x - b = t*p` up to numerical precision.
+The solver returns a primal solution `x` and a dual solution `p`. For both problems, the optimality conditions are
+
+```math
+Ax-b = tp, \qquad -A^\top p \in \partial\lVert\cdot\rVert_1(x).
+```
+
+In this example, `A*x - b` equals `p` since $t=1$, and `-A'*p` equals `[1; 0; 1]`, a subgradient of the one-norm at `x`.
+
+For basis pursuit, use `[x,p,info] = lasso_di(A,b,0)`. If the problem is infeasible, `x` and `p` are empty and `info.certificate` contains the certificate. If you omit `info`, the solver reports infeasibility by raising an error.
 
 | Function | Use |
 | --- | --- |
-| [lasso_di](src/lasso_di.m) | Solve one problem at a given parameter. |
-| [lasso_di_path](src/lasso_di_path.m) | Apply Algorithm 1 on a decreasing grid, reusing the previous dual solution and active set. |
-| [lasso_di_homotopy](src/lasso_di_homotopy.m) | Compute the breakpoints with the experimental variant of Algorithm 2 described in Section 5. |
+| [lasso_di](src/lasso_di.m) | Apply Algorithm 1 at a fixed $t \geq 0$. |
+| [lasso_di_path](src/lasso_di_path.m) | Apply Algorithm 1 on a strictly decreasing grid of nonnegative parameters. Reuse the preceding dual solution and the signed support that remains active. |
+| [lasso_di_homotopy](src/lasso_di_homotopy.m) | Compute the breakpoints of a solution path for nonzero $b$ in the range of $A$. |
+
+The homotopy solver implements the variant discussed after Algorithm 2 in Section 5. It uses Meyer’s algorithm for each nonnegative least squares (NNLS) subproblem. When several minimizers exist, the solver accepts the one returned by Meyer’s algorithm without requiring it to have the smallest Euclidean norm.
 
 ## Examples and tests
 
@@ -40,9 +56,19 @@ example_basis_pursuit
 assertSuccess(runtests('tests'))
 ```
 
-## Reproduce Section 7
+## Numerical experiments (Section 6)
 
-We ran the experiments in MATLAB R2025b on Apple silicon. The comparisons require Statistics and Machine Learning Toolbox for MATLAB’s `lasso` and a compatible glmnet MEX file. The repository includes the [ten SPEAR datasets](data/l1_testset_data/) and the Apple silicon build of glmnet.
+We compare Algorithm 1 with glmnet, FISTA, and, for dense matrices, MATLAB’s `lasso`.
+
+The [accuracy figures](results/1_calibration/) compare the solvers at the positive breakpoints computed by `lasso_di_homotopy` for SPEAR datasets 548 (dense) and 474 (sparse). We report relative errors in the dual objective value and the dual solution, using Algorithm 1 as the reference. For the dual solution, we use the infinity norm.
+
+The [timing table](results/2_benchmarks/timings.csv) reports mean times in seconds over five runs on each of the [ten SPEAR datasets](data/l1_testset_data/). We use 512 logarithmically spaced positive parameters for dense matrices and 1,024 for sparse matrices. Algorithm 1 also solves basis pursuit at the end of each path and in a separate direct run. The [Algorithm 1 iteration counts](results/2_benchmarks/iterations.csv) describe one path and one direct run per dataset.
+
+The [benchmark notes](results/2_benchmarks/README) explain the columns and how to regenerate the figures and tables from the saved MAT files.
+
+### Run the experiments
+
+We used MATLAB R2025b on Apple silicon. The comparisons require Statistics and Machine Learning Toolbox for MATLAB’s `lasso` (dense datasets) and a compatible glmnet MEX file. The repository includes the Apple silicon build.
 
 From the repository root in MATLAB, run
 
@@ -50,9 +76,9 @@ From the repository root in MATLAB, run
 reproduce_results
 ```
 
-This command runs the four accuracy experiments and five timing repetitions per dataset. It overwrites the saved MAT files, figures, and tables. Run times depend on the machine. The FISTA comparison uses warm starts, screening, adaptive gradient restart, and a full optimality check.
+The script runs the four accuracy experiments (two tolerance settings per dataset) and the timing experiments. It overwrites the saved MAT files, figures, and tables. Run times depend on the machine.
 
-To inspect the saved results without rerunning the experiments, see the [accuracy figures](results/1_calibration/), [mean times in seconds](results/2_benchmarks/timings.csv), and [iteration counts](results/2_benchmarks/iterations.csv). The [benchmark notes](results/2_benchmarks/README) explain the columns and how to regenerate the plots and tables from the MAT files.
+FISTA uses warm starts, screening, and adaptive gradient restart. A small relative change in the residual triggers an optimality check. Before declaring convergence, FISTA also checks dual feasibility for the columns excluded by screening.
 
 ## Rebuild glmnet on Apple silicon
 
@@ -64,7 +90,7 @@ With GNU Fortran and the Xcode Command Line Tools installed, run this command in
 bash external/build_glmnet_macos.sh /Applications/MATLAB_R2025b.app
 ```
 
-The [build script](external/build_glmnet_macos.sh) adapts the gateway’s argument handling and vectorizes four dot products in the dense Gaussian solver (`elnet2`) using OpenMP SIMD. This can change the order of summation. The sparse solver uses the original code. The script works on temporary copies of the Fortran files.
+The [build script](external/build_glmnet_macos.sh) adapts the gateway’s argument handling and vectorizes four dot products in the dense Gaussian solver (`elnet2`) using OpenMP SIMD. This can change the order of summation. The script works on temporary copies of the Fortran files and leaves the sparse solver’s source unchanged.
 
 ## License
 
