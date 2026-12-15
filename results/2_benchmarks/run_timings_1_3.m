@@ -1,4 +1,4 @@
-% Section 7. Regularization paths and direct basis pursuit.
+% Section 6. Regularization paths and direct basis pursuit.
 %% Initialization
 % Options for the inclusions solvers
 tol = 1e-08;

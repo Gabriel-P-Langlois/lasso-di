@@ -125,10 +125,10 @@ classdef TestLassoDI < matlab.unittest.TestCase
             t = [2 1 0.5 0];
             p0 = -b/2;
             [X,P,info] = lasso_di_path(A,b,t,p0,tol);
-            [x,p,n,l] = feval(['BPDN_incl_regpath' suffix],A,b,p0,t,tol);
+            [x,p,n,l] = feval(['lasso_incl_regpath' suffix],A,b,p0,t,tol);
             tc.verifyEqual({x,p,n,l},{X,P,sum([info.nnls]),sum([info.lsq])})
             [Y,Q,knots,work] = lasso_di_homotopy(A,b,[],tol);
-            [y,q,s,n,l] = feval(['BPDN_incl_homotopy' suffix],A,b,[],tol);
+            [y,q,s,n,l] = feval(['lasso_incl_homotopy' suffix],A,b,[],tol);
             tc.verifyEqual({y,q,s,n,l},{Y,Q,knots,work.nnls,work.lsq})
             [x,p] = feval(['BP_incl_direct' suffix],A,b,p0,tol);
             tc.checkSolution(A,b,0,x,p,b)

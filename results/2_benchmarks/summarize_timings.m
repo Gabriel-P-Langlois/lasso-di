@@ -1,4 +1,4 @@
-% Section 7. Mean times in seconds and work counts for one run.
+% Section 6. Mean times in seconds and work counts for one run.
 instances = [147,148,274,421,422,548,199,200,473,474];
 times = zeros(numel(instances),6);
 counts = zeros(numel(instances),14);

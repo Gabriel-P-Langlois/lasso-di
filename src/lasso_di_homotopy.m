@@ -18,7 +18,7 @@ function [X,P,t,info] = lasso_di_homotopy(A,b,maxPoints,tol)
 %   See also LASSO_DI, LASSO_DI_PATH.
 
 [m,n] = size(A);
-% 2026-12-14. Use the calibration drivers' storage limit for long paths.
+% 2026-12-14. Use the accuracy drivers' storage limit for long paths.
 if nargin < 3 || isempty(maxPoints), maxPoints = 10*m; end
 if nargin < 4, tol = 1e-8; end
 [b,columnNorm] = di_problem(A,b,tol);

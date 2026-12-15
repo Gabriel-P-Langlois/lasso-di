@@ -1,5 +1,5 @@
 % Set name to the file stem to plot one saved accuracy run.
-if startsWith(name,"sparse_spear474")
+if startsWith(name,"dense_spear548")
     load(name+".mat",'t','t0','metrics')
 else
     % Other examples supply the solutions in the workspace.
@@ -16,6 +16,9 @@ hold(gca,'on')
 loglog(ratio,metrics.glmnet.objective,...
     'square','DisplayName','glmnet',...
     'MarkerFaceColor',RGB(1,:),'MarkerEdgeColor','k')
+loglog(ratio,metrics.mlasso.objective,...
+    'diamond','DisplayName','mlasso',...
+    'MarkerFaceColor',RGB(4,:),'MarkerEdgeColor','k')
 loglog(ratio,metrics.fista.objective,...
     '^','DisplayName','fista',...
     'MarkerFaceColor',RGB(3,:),'MarkerEdgeColor','k')
@@ -40,6 +43,9 @@ hold(gca,'on')
 loglog(ratio,metrics.glmnet.dual,...
     'square','DisplayName','glmnet',...
     'MarkerFaceColor',RGB(1,:),'MarkerEdgeColor','k')
+loglog(ratio,metrics.mlasso.dual,...
+    'diamond','DisplayName','mlasso',...
+    'MarkerFaceColor',RGB(4,:),'MarkerEdgeColor','k')
 loglog(ratio,metrics.fista.dual,...
     '^','DisplayName','fista',...
     'MarkerFaceColor',RGB(3,:),'MarkerEdgeColor','k')
@@ -51,7 +57,7 @@ xlabel('t/$||A^{\top}b||_{\infty}$','interpreter','latex','fontsize',14)
 ylabel('$||p^{s}_{\mathrm{X}}(t,b) - p^{s}_{\mathrm{alg1}}(t,b)||_{\infty}/||p^{s}_{\mathrm{alg1}}(t,b)||_{\infty}$',...
     'interpreter','latex','fontsize',14)
 xlim([10^-3 1])
-ylim([10^-18 10^1])
+ylim([10^-19 10^1])
 lgd = legend('Location','southeast');
 fontsize(lgd,14,'points')
 grid on
@@ -68,6 +74,8 @@ semilogx(ratio,metrics.alg1.support,'o','DisplayName','Algorithm 1',...
 hold(gca,'on')
 semilogx(ratio,metrics.glmnet.support,'square','DisplayName','glmnet',...
     'MarkerFaceColor',RGB(1,:),'MarkerEdgeColor','k')
+semilogx(ratio,metrics.mlasso.support,'diamond','DisplayName','mlasso',...
+    'MarkerFaceColor',RGB(4,:),'MarkerEdgeColor','k')
 semilogx(ratio,metrics.fista.support,'^','DisplayName','fista',...
     'MarkerFaceColor',RGB(3,:),'MarkerEdgeColor','k')
 title('Number of nonzero components of the primal solution $x_{\mathrm{X}}^{s}(t,b)$',...
@@ -76,7 +84,7 @@ xlabel('t/$||A^{\top}b||_{\infty}$','interpreter','latex','fontsize',14)
 ylabel('Number of nonzero components','fontsize',14,'interpreter','latex')
 xlim([10^-3 10^-1])
 ylim('padded')
-lgd = legend('Location','best');
+lgd = legend('Location','southeast');
 fontsize(lgd,14,'points')
 grid on
 set(gca, 'xdir', 'reverse')
@@ -85,6 +93,11 @@ set(gca,'xminorgrid','on','yminorgrid','off')
 for fig = [f1 f2 f3]
     fig.CurrentAxes.Toolbar.Visible = 'off';
 end
-exportgraphics(f1,"fig1_" + name + ".pdf","ContentType","vector")
-exportgraphics(f2,"fig2_" + name + ".pdf","ContentType","vector")
-exportgraphics(f3,"fig3_" + name + ".pdf","ContentType","vector")
+figureDir = fullfile(fileparts(fileparts(mfilename('fullpath'))),'figures');
+if ~isfolder(figureDir), mkdir(figureDir); end
+exportgraphics(f1,fullfile(figureDir,"fig1_" + name + ".pdf"),"ContentType","vector")
+exportgraphics(f2,fullfile(figureDir,"fig2_" + name + ".pdf"),"ContentType","vector")
+exportgraphics(f3,fullfile(figureDir,"fig3_" + name + ".pdf"),"ContentType","vector")
+savefig(f1,fullfile(figureDir,"fig1_" + name + ".fig"))
+savefig(f2,fullfile(figureDir,"fig2_" + name + ".fig"))
+savefig(f3,fullfile(figureDir,"fig3_" + name + ".fig"))

@@ -60,7 +60,7 @@ assertSuccess(runtests('tests'))
 
 We compare Algorithm 1 with glmnet, FISTA, and, for dense matrices, MATLAB’s `lasso`.
 
-The [accuracy figures](results/1_calibration/) compare the solvers at the positive breakpoints computed by `lasso_di_homotopy` for SPEAR datasets 548 (dense) and 474 (sparse). We report relative errors in the dual objective value and the dual solution, using Algorithm 1 as the reference. For the dual solution, we use the infinity norm.
+The [accuracy figures](results/figures/) compare the solvers at the positive breakpoints computed by `lasso_di_homotopy` for SPEAR datasets 548 (dense) and 474 (sparse). We report relative errors in the dual objective value and the dual solution, using Algorithm 1 as the reference. For the dual solution, we use the infinity norm.
 
 The [timing table](results/2_benchmarks/timings.csv) reports mean times in seconds over five runs on each of the [ten SPEAR datasets](data/l1_testset_data/). We use 512 logarithmically spaced positive parameters for dense matrices and 1,024 for sparse matrices. Algorithm 1 also solves basis pursuit at the end of each path and in a separate direct run. The [Algorithm 1 iteration counts](results/2_benchmarks/iterations.csv) describe one path and one direct run per dataset.
 
@@ -74,9 +74,12 @@ From the repository root in MATLAB, run
 
 ```matlab
 reproduce_results
+run('results/figures/prepare_manuscript_figures.m')
 ```
 
-The script runs the four accuracy experiments (two tolerance settings per dataset) and the timing experiments. It overwrites the saved MAT files, figures, and tables. Run times depend on the machine.
+`reproduce_results` runs the four accuracy experiments (two tolerance settings per dataset) and the timing experiments. It overwrites the saved MAT files, figures, and tables. Run times depend on the machine.
+
+The second command exports the twelve panels of Figures 1 and 2 as vector PDFs at manuscript size in `results/figures/manuscript/`. To use the saved `.fig` files without rerunning the experiments, run just the second command.
 
 FISTA uses warm starts, screening, and adaptive gradient restart. A small relative change in the residual triggers an optimality check. Before declaring convergence, FISTA also checks dual feasibility for the columns excluded by screening.
 

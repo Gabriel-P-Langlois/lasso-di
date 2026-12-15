@@ -1,19 +1,19 @@
-Section 7 experiments
+Section 6 experiments
 
 Run reproduce_results from the repository root in MATLAB to repeat the full
 experiments. The following commands use the saved MAT files instead.
 
 Accuracy figures
 
-Set name to the stem of a saved MAT file in results/1_calibration. For
+Set name to the stem of a saved MAT file in results/1_accuracy. For
 example, these commands regenerate the three PDFs for the first dense run.
 
     name = "dense_spear548_1_2";
-    run('results/1_calibration/summarize_dense.m')
+    run('results/1_accuracy/summarize_dense.m')
 
 For the sparse case use sparse_spear474_1_2 and summarize_sparse.m.
 Replace _1_2 with _2_2 for the tighter tolerances. Each plot script
-overwrites the three PDFs for the selected case.
+overwrites the three PDFs for the selected case in results/figures.
 
 Timings and iteration counts
 

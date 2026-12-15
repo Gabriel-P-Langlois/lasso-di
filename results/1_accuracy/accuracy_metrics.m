@@ -4,7 +4,7 @@ metrics = struct;
 positive = find(t > 0);
 reference = dual_obj_fun(sol_incl_p,t(positive),b);
 metrics.alg1 = measure(A,b,t,positive,sol_incl_x,sol_incl_p,sol_incl_p,reference);
-metrics.homotopy = measure(A,b,t,positive,[],sol_hBPDN_p,sol_incl_p,reference);
+metrics.homotopy = measure(A,b,t,positive,[],sol_hlasso_p,sol_incl_p,reference);
 metrics.glmnet = measure(A,b,t,positive,sol_glmnet_x,sol_glmnet_p,sol_incl_p,reference);
 metrics.fista = measure(A,b,t,positive,sol_fista_x,sol_fista_p,sol_incl_p,reference);
 if ~issparse(A)

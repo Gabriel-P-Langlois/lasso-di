@@ -1,4 +1,4 @@
-% Section 7. FISTA with the selection rule.
+% Section 6. FISTA with the selection rule.
 %% Initialization
 % Tolerance levels
 tol_fista = 1e-08;

@@ -1,8 +1,8 @@
 function reproduce_results
-%REPRODUCE_RESULTS Run the numerical experiments in Section 7.
+%REPRODUCE_RESULTS Run the numerical experiments in Section 6.
 % From the repository root, enter reproduce_results once in MATLAB.
 % Requires MATLAB lasso and a compatible glmnetMex binary.
-% The four accuracy runs write MAT files and PDFs in results/1_calibration.
+% The four accuracy runs write MAT files in results/1_accuracy and PDFs in results/figures.
 % The timing runs write MAT files and CSV tables in results/2_benchmarks.
 % In timings_<instance>.mat, pathInfo(k) records Algorithm 1's work at t(k).
 % directInfo records the separate basis pursuit solve from the initial point.
@@ -10,12 +10,12 @@ function reproduce_results
 root = fileparts(mfilename('fullpath'));
 addpath(fullfile(root,'src'),fullfile(root,'src','fista'), ...
     fullfile(root,'src','utils'),fullfile(root,'external','glmnet-matlab-master'))
-accuracy = fullfile(root,'results','1_calibration');
+accuracy = fullfile(root,'results','1_accuracy');
 benchmarks = fullfile(root,'results','2_benchmarks');
 logFile = fullfile(root,'results','reproduce_results.log');
 diary(logFile)
 closeLog = onCleanup(@() diary('off'));
-fprintf('\nSection 7 experiments started at %s\n',string(datetime('now')))
+fprintf('\nSection 6 experiments started at %s\n',string(datetime('now')))
 
 % Plot each case from the file just saved by its driver.
 cases = ["dense_spear548_1_2","dense_spear548_2_2", ...
@@ -34,7 +34,7 @@ pathsOK = runStep(benchmarks,"run_timings_1_3.m","");
 fistaOK = runStep(benchmarks,"run_timings_3_3.m","");
 tablesOK = pathsOK && fistaOK && runStep(benchmarks,"summarize_timings.m","");
 assert(all(figuresOK) && tablesOK,'Some experiments failed. See %s.',logFile)
-disp('Section 7 figures, timings and iteration counts saved.')
+disp('Section 6 figures, timings and iteration counts saved.')
 end
 
 function ok = runStep(folder,script,name) %#ok<INUSD>

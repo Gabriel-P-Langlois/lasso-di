@@ -2,7 +2,7 @@ function [xplus,pplus,num_iters,restarts] = lasso_fista_solver(x,p,t,A,b,...
     tau,max_iters,tol,min_iters,ind,restart)
 % lasso_fista_solver    Computes the primal and dual solution of the
 %                       LASSO problem
-%                       min_{x \in \Rn} \frac{1}{2}\normsq{Ax-b} + t||x||_1
+%                       min_{x \in \Rn} ||x||_1 + ||Ax-b||_2^2/(2*t)
 %                       within a certain tolerance level using the
 %                       accelerated FISTA algorithm.
 %
@@ -17,7 +17,7 @@ function [xplus,pplus,num_iters,restarts] = lasso_fista_solver(x,p,t,A,b,...
 %       A           -   m by n design matrix of the LASSO problem.
 %       b           -   m dimensional col data vector of the LASSO problem.
 %       tau         -   positive number used for the acceleration.
-%       max_iters   -   positive number
+%       max_iters   -   iteration limit. Failure to converge raises an error.
 %       tol         -   relative residual-change and KKT tolerance
 %       min_iters   -   first iteration at which to check convergence
 %       ind         -   optional logical mask of retained columns of A
@@ -98,11 +98,6 @@ for k=1:1:max_iters
     pminus = p; p = pplus;
     rminus = r;
 end
-if screened
-    z = zeros(size(fullA,2),1);
-    z(ind) = xplus;
-    xplus = z;
-end
-warning('lasso_fista_solver:IterationLimit', ...
+error('lasso_fista_solver:IterationLimit', ...
     'FISTA reached %d iterations at t = %.16g without convergence.',max_iters,t)
 end

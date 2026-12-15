@@ -1,9 +1,9 @@
-% Section 7 accuracy experiment. Run summarize_sparse to plot the saved results.
+% Section 6 accuracy experiment. Run summarize_sparse to plot the saved results.
 %% Initialization
 % Filename
 name = "sparse_spear474_2_2";
 
-% BPDN
+% lasso
 tol = 1e-08;
 
 % GLMNET
@@ -27,16 +27,16 @@ x0 = zeros(n,1);
 p0 = -b/t0;
 
 
-%% Solve BPDN using various algorithms
+%% Solve lasso using various algorithms
 %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
-% BPDN_incl_homotopy algorithm
+% lasso_incl_homotopy algorithm
 %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
 max_nb_pts = 10*m;
-disp('0. Running the BPDN homotopy solver...')
+disp('0. Running the lasso homotopy solver...')
 tic
-[~,sol_hBPDN_p,t,homotopyInfo] = lasso_di_homotopy(A,b,max_nb_pts,tol);
-time_hBPDN_alg = toc;
-disp(['Done. Total time = ', num2str(time_hBPDN_alg), ' seconds.'])
+[~,sol_hlasso_p,t,homotopyInfo] = lasso_di_homotopy(A,b,max_nb_pts,tol);
+time_hlasso_alg = toc;
+disp(['Done. Total time = ', num2str(time_hlasso_alg), ' seconds.'])
 disp(['Total number of NNLS solves: ', num2str(homotopyInfo.nnls), '.'])
 disp(' ')
 
@@ -44,9 +44,9 @@ kmax = length(t);
 
 
 %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
-% Diff. Inclusions: BPDN
+% Diff. Inclusions: lasso
 %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
-disp('1. Running the differential inclusions BPDN algorithm...')
+disp('1. Running the differential inclusions lasso algorithm...')
 tic
 [sol_incl_x,sol_incl_p,pathInfo] = lasso_di_path(A,b,t,p0,tol);
 time_incl_alg = toc;
@@ -67,7 +67,7 @@ options.standardize = false;
 
 
 % Run the external GLMNET package
-disp('4. Running GLMNET for the BPDN problem \w Reltol = tol')
+disp('4. Running GLMNET for the lasso problem \w Reltol = tol')
 tic
 fit = glmnet(sqrt(m)*A,sqrt(m)*b, 'gaussian', options);
 
@@ -128,5 +128,5 @@ disp(' ')
 accuracy_metrics
 save(name+".mat",'t','t0','pathInfo','homotopyInfo','fistaIterations', ...
     'tol','tol_fista','min_iters','max_iters','tau','options','randomState', ...
-    'matlabVersion','time_hBPDN_alg','time_incl_alg','time_glmnet_alg_1', ...
+    'matlabVersion','time_hlasso_alg','time_incl_alg','time_glmnet_alg_1', ...
     'time_fista_total','metrics')

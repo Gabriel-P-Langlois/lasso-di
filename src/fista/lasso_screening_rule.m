@@ -1,13 +1,12 @@
 function ind = lasso_screening_rule(ratio,p,vecA2,Atimesp)
-% lasso_screening_rule      Computes a set of indices {1,\dots,n} over 
-%                           which the solution is guaranteed to land on.
+% lasso_screening_rule      Selects the columns retained for the next FISTA solve.
 %                           This uses an improved version of the LASSO
 %                           screening rule from Eq. 7 of the paper "Strong 
 %                           rules for  discarding predictors in lasso-type 
 %                           problems" by Tibshirani et al. (2012).
 %
 %                           Note: The selection rule is adjusted to the
-%                           problem min_{x} {0.5/t||Ax-b||^2_2 + ||x||_1 
+%                           problem min_x ||x||_1 + ||Ax-b||_2^2/(2*t).
 %
 %   Input
 %       ratio   -   ratio of tnext/t positive hyperparameters
@@ -17,9 +16,9 @@ function ind = lasso_screening_rule(ratio,p,vecA2,Atimesp)
 %       Atimesp -   A.'*p;
 %
 %   Output
-%       ind     -   n-dim col vector of boolean values. An entry is true
-%                   if the next x solution can be nonnegative. An entry
-%                   of false guarantees the solution is zero.
+%       ind     -   Logical column vector. True retains the column, and
+%                   false screens it out. Retained coefficients may have
+%                   either sign or be zero.
 
 
 % Compute the lhs and rhs of the criterion and compare them.
