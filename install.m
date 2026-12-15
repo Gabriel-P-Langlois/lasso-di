@@ -1,0 +1,3 @@
+% Add the solvers and examples to the current MATLAB session.
+addpath(fullfile(fileparts(mfilename('fullpath')),'src'), ...
+        fullfile(fileparts(mfilename('fullpath')),'examples'))

@@ -1,26 +1,4 @@
-%% runall script
-%   This script runs a simple numerical experiment to showcase all the 
-%   algorithms.
-%
-%   Part 1/2.
-%
-%   This runs Algorithm 1-2, glmnet, mlass, fista.
-%   All default values are used for glmnet and mlasso, including their
-%   tolerances (1e-04 for both). For FISTA, we use a tolerance of 
-%   1e-03 and stop the algorithm whenever the relative difference 
-%   in the dual updates are less than tol.
-%
-%   This example uses instance 548 of the SPEAR dataset from
-%   Lorenz, Dirk A., Marc E. Pfetsch, and Andreas M. Tillmann. 
-%   "Solving basis pursuit: Heuristic optimality check and 
-%   solver comparison." ACM Transactions on Mathematical Software (TOMS) 
-%   41, no. 2 (2015): 1-29.
-%
-%
-%   Run from the project directory with
-%   run ./results/1_calibration/run_dense_spear548_1_2.m
-
-
+% Section 7 accuracy experiment. Run summarize_dense to plot the saved results.
 %% Initialization
 % Filename
 name = "dense_spear548_1_2";
@@ -29,7 +7,6 @@ name = "dense_spear548_1_2";
 tol = 1e-08;
 
 % GLMNET
-% Use default parameters
 options = glmnetSet;
 options.thresh = 1e-4; options.maxit = 10^5;
 
@@ -38,7 +15,9 @@ tol_mlasso = 1e-4;
 tol_fista = 1e-4;
 
 
-%% Generate data
+%% Load data
+randomState = rng;
+matlabVersion = version;
 load './../../data/l1_testset_data/spear_inst_548.mat'
 [m,n] = size(A);
 
@@ -54,13 +33,12 @@ p0 = -b/t0;
 % BPDN_incl_homotopy algorithm
 %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
 max_nb_pts = 10*m;
-disp('0. Running the BPND homotopy solver...')
+disp('0. Running the BPDN homotopy solver...')
 tic
-[sol_hBPDN_x, sol_hBPDN_p, t, hBPDN_count] = ...
-    BPDN_incl_homotopy(A,b,max_nb_pts,tol);
+[~,sol_hBPDN_p,t,homotopyInfo] = lasso_di_homotopy(A,b,max_nb_pts,tol);
 time_hBPDN_alg = toc;
 disp(['Done. Total time = ', num2str(time_hBPDN_alg), ' seconds.'])
-disp(['Total number of NNLS solves: ', num2str(hBPDN_count), '.'])
+disp(['Total number of NNLS solves: ', num2str(homotopyInfo.nnls), '.'])
 disp(' ')
 
 kmax = length(t);
@@ -71,21 +49,19 @@ kmax = length(t);
 %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
 disp('1. Running the differential inclusions BPDN algorithm...')
 tic
-[sol_incl_x,sol_incl_p, bpdn_count, bpdn_linsolve] = ...
-    BPDN_incl_regpath(A,b,p0,t,tol);
+[sol_incl_x,sol_incl_p,pathInfo] = lasso_di_path(A,b,t,p0,tol);
 time_incl_alg = toc;
 disp(['Done. Total time = ', num2str(time_incl_alg), ' seconds.'])
-disp(['Total number of NNLS solves: ', num2str(bpdn_count), '.'])
-disp(['Total number of linsolve calls: ', num2str(bpdn_linsolve)])
+disp(['Total number of NNLS solves: ', num2str(sum([pathInfo.nnls])), '.'])
+disp(['Total number of linsolve calls: ', num2str(sum([pathInfo.lsq]))])
 disp(' ')
 
 
 %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
 % GLMNET
 %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
-warning('off');
-sol_glmnet_p = zeros(m,kmax); 
-options.lambda = t;
+sol_glmnet_p = zeros(m,kmax-1);
+options.lambda = t(1:end-1);
 options.alpha = 1;
 options.intr = false;
 options.standardize = false;
@@ -98,7 +74,7 @@ fit = glmnet(sqrt(m)*A,sqrt(m)*b, 'gaussian', options);
 
 % Trim x solution and compute the dual solution
 sol_glmnet_x = fit.beta;
-for k=1:1:kmax
+for k=1:1:kmax-1
     sol_glmnet_p(:,k) = (A*sol_glmnet_x(:,k)-b)/(t(k));
 end
 time_glmnet_alg_1 = toc;
@@ -110,16 +86,15 @@ disp(' ')
 % MATLAB's integrated LASSO
 %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
 
-sol_mlasso_p = zeros(m,kmax); 
-warning('off');
+sol_mlasso_p = zeros(m,kmax-1);
 
 % Run MATLAB's native lasso solver, flip it, and rescale the dual solution
 disp("5. Running MATLAB's integrated LASSO algorithm for the BPDN problem...")
 tic
-sol_mlasso_x = lasso(sqrt(m)*A,sqrt(m)*b, 'lambda', t, ...
-    'Intercept', false, 'RelTol', tol_mlasso);
+sol_mlasso_x = lasso(sqrt(m)*A,sqrt(m)*b, 'lambda', options.lambda, ...
+    'Intercept', false, 'Standardize', false, 'RelTol', tol_mlasso);
 sol_mlasso_x = flip(sol_mlasso_x,2);
-for k=1:1:kmax
+for k=1:1:kmax-1
     sol_mlasso_p(:,k) = (A*sol_mlasso_x(:,k)-b)/t(k);
 end
 time_mlasso_alg = toc;
@@ -131,8 +106,9 @@ disp(' ')
 % FISTA + selection rule
 %%%%%%%%%%%%%%%%%%%%%%%%%
 
-sol_fista_x = zeros(n,kmax); sol_fista_p = zeros(m,kmax);
-min_iters = 100; max_iters = 50000;
+sol_fista_x = zeros(n,kmax-1); sol_fista_p = zeros(m,kmax-1);
+fistaIterations = zeros(1,kmax-1);
+min_iters = 1; max_iters = 50000;
 
 % Compute the L22 norm of the matrix A and tau parameter for FISTA
 disp('Final. Running FISTA algorithm...')
@@ -141,16 +117,16 @@ L22 = svds(A,1)^2;
 time_fista_L22 = toc;
 vecA2 = vecnorm(A,2);
 
-% Computer some parameters and options for FISTA
+% Compute some parameters and options for FISTA
 tau = 1/L22;
 
 % Run the FISTA solver and rescale the dual solution
 tic
 
 % k == 1
-[sol_fista_x(:,1),sol_fista_p(:,1),num_iters] = ...
-        lasso_fista_solver(x0,p0,t(1),...
-        A,b,tau,max_iters,tol_fista,min_iters);
+[sol_fista_x(:,1),sol_fista_p(:,1),fistaIterations(1)] = ...
+        lasso_fista_solver(x0,full(-b),t(1),...
+        A,b,tau,max_iters,tol_fista,min_iters,[],true);
 sol_fista_p(:,1) = sol_fista_p(:,1)/t(1);
 
 % 2 <= k <= kmax-1
@@ -160,9 +136,9 @@ for k=2:1:kmax-1
     ind = lasso_screening_rule(t(k)/t(k-1),sol_fista_p(:,k-1),vecA2,Atimesp);
 
     % Compute solution
-    [sol_fista_x(ind,k),sol_fista_p(:,k),num_iters] = ...
-        lasso_fista_solver(sol_fista_x(ind,k-1),sol_fista_p(:,k-1),t(k),...
-        A(:,ind),b,tau,max_iters,tol_fista,min_iters);
+    [sol_fista_x(:,k),sol_fista_p(:,k),fistaIterations(k)] = ...
+        lasso_fista_solver(sol_fista_x(:,k-1),t(k-1)*sol_fista_p(:,k-1),t(k),...
+        A,b,tau,max_iters,tol_fista,min_iters,ind,true);
     sol_fista_p(:,k) = sol_fista_p(:,k)/t(k);
 end
 time_fista_alg = toc;
@@ -170,8 +146,9 @@ time_fista_total = time_fista_alg + time_fista_L22;
 disp(['Done. Total time = ', num2str(time_fista_total), ' seconds.'])
 disp(' ')
 
-
-
-% Set summarize flag to true
-summarize_1_dense = true;
-summarize_1_calculations = false;
+accuracy_metrics
+save(name+".mat",'t','t0','pathInfo','homotopyInfo','fistaIterations', ...
+    'tol','tol_fista','min_iters','max_iters','tau','options','randomState', ...
+    'matlabVersion','time_hBPDN_alg','time_incl_alg','time_glmnet_alg_1', ...
+    'time_fista_total','metrics', ...
+    'time_mlasso_alg','tol_mlasso')

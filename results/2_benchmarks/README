@@ -1,18 +1,54 @@
-%%%%%
-% The ten benchmark datasets that were used for this projected are listed below.
-% Copy and paste them into the MATLAB terminal (assumed to be located in the project directory) to load the data. Add
-%     another ../../ at the beginning if loaded from a subdirectory in results.
-% NOTE: Loading the data will load a variable called ``specs", without the quotes, containing info about the data.
-%%%%%
+Section 7 experiments
 
-load './../LOCAL_DATA/l1_testset_data/spear_inst_147.mat'    % m=1024,n=8192,dense,HDR,ERC
-load './../LOCAL_DATA/l1_testset_data/spear_inst_148.mat'    % m=1024,n=8192,dense,HDR,extendedERC
-load './../LOCAL_DATA/l1_testset_data/spear_inst_274.mat'    % m=1024,n=8192,dense,HDR,noERC
-load './../LOCAL_DATA/l1_testset_data/spear_inst_421.mat'    % m=1024,n=8192,dense,LDR,ERC
-load './../LOCAL_DATA/l1_testset_data/spear_inst_422.mat'    % m=1024,n=8192,dense,LDR,extendedERC
-load './../LOCAL_DATA/l1_testset_data/spear_inst_548.mat'    % m=1024,n=8192,dense,LDR,noERC
+Run reproduce_results from the repository root in MATLAB to repeat the full
+experiments. The following commands use the saved MAT files instead.
 
-load './../LOCAL_DATA/l1_testset_data/spear_inst_199.mat'    % m=8192,n=49152,sparse,HDR,ERC
-load './../LOCAL_DATA/l1_testset_data/spear_inst_200.mat'    % m=8192,n=49512,sparse,HDR,extendedERC
-load './../LOCAL_DATA/l1_testset_data/spear_inst_473.mat'    % m=8192,n=49512,sparse,LDR,ERC
-load './../LOCAL_DATA/l1_testset_data/spear_inst_474.mat'    % m=8192,n=49512,sparse,LDR,extendedERC
+Accuracy figures
+
+Set name to the stem of a saved MAT file in results/1_calibration. For
+example, these commands regenerate the three PDFs for the first dense run.
+
+    name = "dense_spear548_1_2";
+    run('results/1_calibration/summarize_dense.m')
+
+For the sparse case use sparse_spear474_1_2 and summarize_sparse.m.
+Replace _1_2 with _2_2 for the tighter tolerances. Each plot script
+overwrites the three PDFs for the selected case.
+
+Timings and iteration counts
+
+    run('results/2_benchmarks/summarize_timings.m')
+    writetable(timings,'results/2_benchmarks/timings.csv')
+    writetable(iterations,'results/2_benchmarks/iterations.csv')
+
+Each row of timings.csv gives the mean of five runs in seconds. Path
+includes the final basis pursuit solve at t = 0. DirectBP starts from
+the initial dual point and solves basis pursuit directly. The comparison
+solvers use positive parameters. MATLAB lasso runs on dense data.
+
+Each row of iterations.csv describes one path and one direct solve.
+Parameters, MeanUpdates and MaxUpdates include t = 0. PathNNLS,
+PathInsertions and PathDeletions are totals along that path. FinalBPUpdates
+counts outer updates at the end of the path. DirectBPUpdates counts them
+in the separate direct solve.
+
+The Positive columns exclude t = 0. PositiveZeroUpdates counts parameters
+where Algorithm 1 needed zero outer updates, or one NNLS solve.
+PositiveZeroPercent gives their percentage among positive parameters.
+The console summary pools individual grid points across datasets.
+
+For per-parameter counts, load timings_<instance>.mat and inspect
+pathInfo(k) at t(k). The direct solve is recorded in directInfo.
+The files fista_<instance>.mat contain FISTA timings and iteration counts.
+
+Data
+
+The ten SPEAR datasets come from Lorenz, Pfetsch and Tillmann (2015).
+https://wwwopt.mathematik.tu-darmstadt.de/spear/
+
+Each file includes A, b, x and the dataset description specs. For example,
+
+    load('data/l1_testset_data/spear_inst_147.mat','A','b','x','specs')
+
+The dense instances are 147, 148, 274, 421, 422 and 548. The sparse
+instances are 199, 200, 473 and 474.
