@@ -1,6 +1,16 @@
-# lasso-di
+<h1 align="center">Lasso-DI</h1>
+<p align="center">Solving the lasso problem exactly without homotopy</p>
+
+<p align="center">
+  <a href="https://arxiv.org/abs/2507.05562"><img src="https://img.shields.io/badge/arXiv-2507.05562-572080" alt="arXiv: 2507.05562"></a>
+  <a href="https://doi.org/10.48550/arXiv.2507.05562"><img src="https://img.shields.io/badge/DOI-10.48550%2FarXiv.2507.05562-8E2868" alt="DOI: 10.48550/arXiv.2507.05562"></a>
+  <a href="#get-started"><img src="https://img.shields.io/badge/MATLAB-R2025b-BF334C" alt="Tested with MATLAB R2025b"></a>
+  <a href="#license"><img src="https://img.shields.io/badge/License-MIT-B74A12" alt="License: MIT"></a>
+</p>
 
 MATLAB code for *A fast algorithm based on differential inclusions for solving the lasso problem exactly without homotopy* by Gabriel P. Langlois and Jérôme Darbon.
+
+[Paper](https://arxiv.org/abs/2507.05562) · [Installation](#get-started) · [Examples](#examples-and-tests) · [Solvers](#solvers) · [Numerical experiments](#numerical-experiments-section-6) · [Figures and tables](#figures-and-tables) · [Citation](#citation)
 
 Let $A$ be a real $m \times n$ matrix with $m \leq n$ and let $b \in \mathbb{R}^m$. For each fixed $t>0$, Algorithm 1 computes a primal-dual solution pair for the lasso problem
 
@@ -37,6 +47,8 @@ In this example, `A*x - b` equals `p` since $t=1$, and `-A'*p` equals `[1; 0; 1]
 
 For basis pursuit, use `[x,p,info] = lasso_di(A,b,0)`. If the problem is infeasible, `x` and `p` are empty and `info.certificate` contains the certificate. If you omit `info`, the solver reports infeasibility by raising an error.
 
+### Solvers
+
 | Function | Use |
 | --- | --- |
 | [lasso_di](src/lasso_di.m) | Apply Algorithm 1 at a fixed $t \geq 0$. |
@@ -59,6 +71,8 @@ assertSuccess(runtests('tests'))
 ## Numerical experiments (Section 6)
 
 We compare Algorithm 1 with glmnet, FISTA, and, for dense matrices, MATLAB’s `lasso`.
+
+### Figures and tables
 
 The [accuracy figures](results/figures/) compare the solvers at the positive breakpoints computed by `lasso_di_homotopy` for SPEAR datasets 548 (dense) and 474 (sparse). We report relative errors in the dual objective value and the dual solution, using Algorithm 1 as the reference. For the dual solution, we use the infinity norm.
 
@@ -94,6 +108,25 @@ bash external/build_glmnet_macos.sh /Applications/MATLAB_R2025b.app
 ```
 
 The [build script](external/build_glmnet_macos.sh) adapts the gateway’s argument handling and vectorizes four dot products in the dense Gaussian solver (`elnet2`) using OpenMP SIMD. This can change the order of summation. The script works on temporary copies of the Fortran files and leaves the sparse solver’s source unchanged.
+
+## Citation
+
+If you use this code, please cite our paper.
+
+Gabriel P. Langlois and Jérôme Darbon. *A fast algorithm based on differential inclusions for solving the lasso problem exactly without homotopy*. [arXiv:2507.05562](https://arxiv.org/abs/2507.05562), 2025. [https://doi.org/10.48550/arXiv.2507.05562](https://doi.org/10.48550/arXiv.2507.05562)
+
+```bibtex
+@misc{LangloisDarbon2025Lasso,
+  author        = {Langlois, Gabriel P. and Darbon, J{\'e}r{\^o}me},
+  title         = {A fast algorithm based on differential inclusions
+                   for solving the lasso problem exactly without homotopy},
+  year          = {2025},
+  eprint        = {2507.05562},
+  archivePrefix = {arXiv},
+  primaryClass  = {math.OC},
+  doi           = {10.48550/arXiv.2507.05562}
+}
+```
 
 ## License
 

@@ -1,0 +1,19 @@
+cff-version: 1.2.0
+message: "If you use this code, please cite our paper."
+title: "lasso-di"
+type: software
+authors:
+  - family-names: Langlois
+    given-names: Gabriel P.
+repository-code: "https://github.com/Gabriel-P-Langlois/lasso-di"
+preferred-citation:
+  type: generic
+  authors:
+    - family-names: Langlois
+      given-names: Gabriel P.
+    - family-names: Darbon
+      given-names: Jérôme
+  title: "A fast algorithm based on differential inclusions for solving the lasso problem exactly without homotopy"
+  year: 2025
+  doi: "10.48550/arXiv.2507.05562"
+  url: "https://arxiv.org/abs/2507.05562"
