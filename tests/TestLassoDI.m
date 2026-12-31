@@ -9,7 +9,6 @@ classdef TestLassoDI < matlab.unittest.TestCase
             import matlab.unittest.fixtures.PathFixture
             src = fullfile(fileparts(fileparts(mfilename('fullpath'))),'src');
             tc.applyFixture(PathFixture(src))
-            tc.applyFixture(PathFixture(fullfile(src,'diff_inclusions')))
         end
     end
 
@@ -114,26 +113,6 @@ classdef TestLassoDI < matlab.unittest.TestCase
             tc.verifyError(@() lasso_di_path(A,b,[1 1]),'lasso_di:Grid')
             tc.verifyError(@() lasso_di_path(A,b,[0 1]),'lasso_di:Grid')
             tc.verifyError(@() lasso_di_homotopy(A,b,2),'lasso_di:PointLimit')
-        end
-
-        function legacyOutputs(tc,storage)
-            A = storage(eye(2));
-            b = [2; -1];
-            tol = 1e-8;
-            suffix = '';
-            if issparse(A), suffix = '_s'; end
-            t = [2 1 0.5 0];
-            p0 = -b/2;
-            [X,P,info] = lasso_di_path(A,b,t,p0,tol);
-            [x,p,n,l] = feval(['lasso_incl_regpath' suffix],A,b,p0,t,tol);
-            tc.verifyEqual({x,p,n,l},{X,P,sum([info.nnls]),sum([info.lsq])})
-            [Y,Q,knots,work] = lasso_di_homotopy(A,b,[],tol);
-            [y,q,s,n,l] = feval(['lasso_incl_homotopy' suffix],A,b,[],tol);
-            tc.verifyEqual({y,q,s,n,l},{Y,Q,knots,work.nnls,work.lsq})
-            [x,p] = feval(['BP_incl_direct' suffix],A,b,p0,tol);
-            tc.checkSolution(A,b,0,x,p,b)
-            [x,p] = feval(['BP_incl_greedy' suffix],A,b,tol);
-            tc.checkSolution(A,b,0,x,p,b)
         end
 
         function rejectPerturbedSolutions(tc)

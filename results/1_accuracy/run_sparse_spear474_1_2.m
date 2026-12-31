@@ -29,7 +29,7 @@ p0 = -b/t0;
 
 %% Solve lasso using various algorithms
 %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
-% lasso_incl_homotopy algorithm
+% lasso_di_homotopy algorithm
 %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
 max_nb_pts = 10*m;
 disp('0. Running the lasso homotopy solver...')
