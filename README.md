@@ -59,6 +59,8 @@ For basis pursuit, use `[x,p,info] = lasso_di(A,b,0)`. If the problem is infeasi
 | [lasso_di_path](src/lasso_di_path.m) | Apply Algorithm 1 on a strictly decreasing grid of nonnegative parameters. Reuse the preceding dual solution and the signed support that remains active. | [Prescribed grid](examples/example_regularization_path.m) |
 | [lasso_di_homotopy](src/lasso_di_homotopy.m) | Compute the breakpoints of a solution path for nonzero $b$ in the range of $A$. | [Path breakpoints](examples/example_regularization_path.m) |
 
+The [solver reference](docs/solvers.md) describes the optional arguments, default tolerances, work counts, and infeasibility certificates.
+
 The homotopy solver implements the variant discussed after Algorithm 2 in Section 5. It uses Meyer’s algorithm for each nonnegative least squares (NNLS) subproblem. When several minimizers exist, the solver accepts the one returned by Meyer’s algorithm without requiring it to have the smallest Euclidean norm.
 
 ## Examples and tests
@@ -72,6 +74,27 @@ example_basis_pursuit
 assertSuccess(runtests('tests'))
 ```
 
+## Repository structure
+
+```text
+lasso-di/
+├── install.m              Add the solvers and examples to the MATLAB path
+├── src/                   Lasso and basis pursuit solvers
+│   ├── private/           Shared solver routines
+│   ├── fista/             FISTA and screening
+│   └── utils/             Dual objective evaluation
+├── examples/              Small MATLAB examples
+├── tests/                 MATLAB unit tests
+├── docs/                  Solver reference and glmnet build instructions
+├── data/l1_testset_data/  Ten SPEAR datasets
+├── external/              glmnet and its build script
+├── reproduce_results.m    Run the Section 6 experiments
+└── results/
+    ├── 1_accuracy/        Accuracy experiments and saved results
+    ├── 2_benchmarks/      Timing experiments and iteration counts
+    └── figures/           MATLAB figures and PDFs
+```
+
 ## Numerical experiments (Section 6)
 
 We compare Algorithm 1 with glmnet, FISTA, and, for dense matrices, MATLAB’s `lasso`.
@@ -80,13 +103,20 @@ We compare Algorithm 1 with glmnet, FISTA, and, for dense matrices, MATLAB’s `
 
 The [accuracy figures](results/figures/) compare the solvers at the positive breakpoints computed by `lasso_di_homotopy` for SPEAR datasets 548 (dense) and 474 (sparse). We report relative errors in the dual objective value and the dual solution, using Algorithm 1 as the reference. For the dual solution, we use the infinity norm.
 
+The bottom row of Figure 1 shows the number of nonzero coefficients near the end of the regularization path for dataset 548. The regularization parameter decreases from left to right in each panel.
+
+| First run | Tighter tolerances |
+| :---: | :---: |
+| [![Dataset 548. At small parameter values, glmnet returns more nonzero coefficients than the other solvers.](docs/fig3_dense_spear548_1_2.png)](results/figures/manuscript/fig3_dense_spear548_1_2.pdf) | [![Dataset 548. With tighter tolerances, the four solvers give similar counts of nonzero coefficients.](docs/fig3_dense_spear548_2_2.png)](results/figures/manuscript/fig3_dense_spear548_2_2.pdf) |
+| glmnet, MATLAB `lasso`, and FISTA at $10^{-4}$ | glmnet at $10^{-13}$, MATLAB `lasso` and FISTA at $10^{-8}$ |
+
 The [timing table](results/2_benchmarks/timings.csv) reports mean times in seconds over five runs on each of the [ten SPEAR datasets](data/l1_testset_data/). We use 512 logarithmically spaced positive parameters for dense matrices and 1,024 for sparse matrices. Algorithm 1 also solves basis pursuit at the end of each path and in a separate direct run. The [Algorithm 1 iteration counts](results/2_benchmarks/iterations.csv) describe one path and one direct run per dataset.
 
 The [benchmark notes](results/2_benchmarks/README) explain the columns and how to regenerate the figures and tables from the saved MAT files.
 
 ### Run the experiments
 
-We used MATLAB R2025b on Apple silicon. The comparisons require Statistics and Machine Learning Toolbox for MATLAB’s `lasso` (dense datasets) and a compatible glmnet MEX file. The repository includes the Apple silicon build and [instructions for rebuilding it](docs/glmnet.md). Other platforms require a compatible build.
+We obtained the results with MATLAB R2025b on macOS (Apple silicon). The comparisons require Statistics and Machine Learning Toolbox for MATLAB’s `lasso` (dense datasets) and a compatible glmnet MEX file. The repository includes the Apple silicon build and [instructions for rebuilding it](docs/glmnet.md).
 
 From the repository root in MATLAB, run
 
