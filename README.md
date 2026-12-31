@@ -1,4 +1,4 @@
-<h1 align="center">Lasso-DI</h1>
+<h1 align="center"><img src="docs/lasso-di_logo.svg" width="280" alt="Lasso-DI"></h1>
 <p align="center">Solving the lasso problem exactly without homotopy</p>
 
 <p align="center">

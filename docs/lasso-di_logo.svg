@@ -1,0 +1,21 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 380.88225099390854 112" width="914" height="268"><title>lasso-di — Soft thresholding</title><path d="M16 19V91" fill="none" stroke="#1171BE" stroke-width="3.7" stroke-linecap="square" stroke-linejoin="miter"/>
+<g transform="translate(27 0)">
+<path d="M53 68a24 24 0 1 1 -48 0a24 24 0 1 1 48 0" fill="none" stroke="#1171BE" stroke-width="3.7" stroke-linecap="square" stroke-linejoin="miter"/>
+<path d="M53 45V91" fill="none" stroke="#1171BE" stroke-width="3.7" stroke-linecap="square" stroke-linejoin="miter"/>
+</g>
+<g transform="translate(91 0)">
+<path d="M44 50 C35 42 12 41 8 53 C3 72 48 62 46 81 C44 96 16 95 5 85" fill="none" stroke="#1171BE" stroke-width="3.7" stroke-linecap="square" stroke-linejoin="miter"/>
+</g>
+<g transform="translate(145 0)">
+<path d="M44 50 C35 42 12 41 8 53 C3 72 48 62 46 81 C44 96 16 95 5 85" fill="none" stroke="#1171BE" stroke-width="3.7" stroke-linecap="square" stroke-linejoin="miter"/>
+</g>
+<g transform="translate(198 0)">
+<path d="M53 68a24 24 0 1 1 -48 0a24 24 0 1 1 48 0" fill="none" stroke="#1171BE" stroke-width="3.7" stroke-linecap="square" stroke-linejoin="miter"/>
+</g>
+<g transform="translate(-39.11774900609146 0)"><g transform="translate(329 0)">
+<path d="M53 68a24 24 0 1 1 -48 0a24 24 0 1 1 48 0" fill="none" stroke="#1171BE" stroke-width="3.7" stroke-linecap="square" stroke-linejoin="miter"/>
+<path d="M53 19V91" fill="none" stroke="#1171BE" stroke-width="3.7" stroke-linecap="square" stroke-linejoin="miter"/>
+</g>
+<path d="M402 45V91" fill="none" stroke="#1171BE" stroke-width="3.7" stroke-linecap="square" stroke-linejoin="miter"/>
+<circle cx="402" cy="25" r="3.6" fill="#DD5400"/>
+</g><path d="M243.97056274847714 84.97056274847714L260.94112549695427 68H284.94112549695427L301.91168824543144 51.029437251522864" stroke="#DD5400" stroke-width="3.7" stroke-linecap="round" fill="none"/></svg>
