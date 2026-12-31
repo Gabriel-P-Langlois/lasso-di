@@ -1,16 +1,31 @@
 <h1 align="center"><img src="docs/lasso-di_logo.svg" width="280" alt="Lasso-DI"></h1>
-<p align="center">Solving the lasso problem exactly without homotopy</p>
+<p align="center">Solving the lasso problem exactly and efficiently without homotopy</p>
 
 <p align="center">
-  <a href="https://arxiv.org/abs/2507.05562"><img src="https://img.shields.io/badge/arXiv-2507.05562-572080" alt="arXiv: 2507.05562"></a>
-  <a href="https://doi.org/10.48550/arXiv.2507.05562"><img src="https://img.shields.io/badge/DOI-10.48550%2FarXiv.2507.05562-8E2868" alt="DOI: 10.48550/arXiv.2507.05562"></a>
-  <a href="#get-started"><img src="https://img.shields.io/badge/MATLAB-R2025b-BF334C" alt="Tested with MATLAB R2025b"></a>
-  <a href="#license"><img src="https://img.shields.io/badge/License-MIT-B74A12" alt="License: MIT"></a>
+  <a href="https://arxiv.org/abs/2507.05562"><img src="https://img.shields.io/badge/arXiv-2507.05562-1171BE" alt="arXiv: 2507.05562"></a>
+  <a href="https://doi.org/10.48550/arXiv.2507.05562"><img src="https://img.shields.io/badge/DOI-10.48550%2FarXiv.2507.05562-1171BE" alt="DOI: 10.48550/arXiv.2507.05562"></a>
+  <a href="#get-started"><img src="https://img.shields.io/badge/MATLAB-R2025b-DD5400" alt="Tested with MATLAB R2025b"></a>
+  <a href="#license"><img src="https://img.shields.io/badge/License-MIT-DD5400" alt="License: MIT"></a>
 </p>
 
 MATLAB code for *A fast algorithm based on differential inclusions for solving the lasso problem exactly without homotopy* by Gabriel P. Langlois and Jérôme Darbon.
 
 [Paper](https://arxiv.org/abs/2507.05562) · [Installation](#get-started) · [Examples](#examples-and-tests) · [Solvers](#solvers) · [Numerical experiments](#numerical-experiments-section-6) · [Figures and tables](#figures-and-tables) · [Citation](#citation)
+
+## Get started
+
+In MATLAB, open the repository root and run `install` once per session to add `src/` and `examples/` to the MATLAB path. Supply `A` and the column vector `b` in real double precision. The matrix can be dense or sparse. The solvers and examples require neither the SPEAR datasets nor glmnet.
+
+```matlab
+install
+A = [1 0 1; 0 1 1];
+b = [3; 1];
+[x,p] = lasso_di(A,b,1)   % x = [1; 0; 1], p = [-1; 0]
+```
+
+The solver returns a primal solution `x` and a dual solution `p`.
+
+### Lasso and basis pursuit
 
 Let $A$ be a real $m \times n$ matrix with $m \leq n$ and let $b \in \mathbb{R}^m$. For each fixed $t>0$, Algorithm 1 computes a primal-dual solution pair for the lasso problem
 
@@ -26,18 +41,7 @@ At $t=0$, we replace the quadratic term by the constraint $Ax=b$ and solve the b
 
 If $b$ lies outside the range of $A$, Algorithm 1 returns a certificate of infeasibility.
 
-## Get started
-
-In MATLAB, open the repository root and run `install` once per session to add `src/` and `examples/` to the MATLAB path. Supply `A` and the column vector `b` in real double precision. The matrix can be dense or sparse.
-
-```matlab
-install
-A = [1 0 1; 0 1 1];
-b = [3; 1];
-[x,p] = lasso_di(A,b,1)   % x = [1; 0; 1], p = [-1; 0]
-```
-
-The solver returns a primal solution `x` and a dual solution `p`. For both problems, the optimality conditions are
+For both problems, the optimality conditions are
 
 ```math
 Ax-b = tp, \qquad -A^\top p \in \partial\lVert\cdot\rVert_1(x).
@@ -49,11 +53,11 @@ For basis pursuit, use `[x,p,info] = lasso_di(A,b,0)`. If the problem is infeasi
 
 ### Solvers
 
-| Function | Use |
-| --- | --- |
-| [lasso_di](src/lasso_di.m) | Apply Algorithm 1 at a fixed $t \geq 0$. |
-| [lasso_di_path](src/lasso_di_path.m) | Apply Algorithm 1 on a strictly decreasing grid of nonnegative parameters. Reuse the preceding dual solution and the signed support that remains active. |
-| [lasso_di_homotopy](src/lasso_di_homotopy.m) | Compute the breakpoints of a solution path for nonzero $b$ in the range of $A$. |
+| Function | Use | Examples |
+| --- | --- | --- |
+| [lasso_di](src/lasso_di.m) | Apply Algorithm 1 at a fixed $t \geq 0$. | [Lasso](examples/example_lasso.m) and [basis pursuit](examples/example_basis_pursuit.m) |
+| [lasso_di_path](src/lasso_di_path.m) | Apply Algorithm 1 on a strictly decreasing grid of nonnegative parameters. Reuse the preceding dual solution and the signed support that remains active. | [Prescribed grid](examples/example_regularization_path.m) |
+| [lasso_di_homotopy](src/lasso_di_homotopy.m) | Compute the breakpoints of a solution path for nonzero $b$ in the range of $A$. | [Path breakpoints](examples/example_regularization_path.m) |
 
 The homotopy solver implements the variant discussed after Algorithm 2 in Section 5. It uses Meyer’s algorithm for each nonnegative least squares (NNLS) subproblem. When several minimizers exist, the solver accepts the one returned by Meyer’s algorithm without requiring it to have the smallest Euclidean norm.
 
@@ -82,7 +86,7 @@ The [benchmark notes](results/2_benchmarks/README) explain the columns and how t
 
 ### Run the experiments
 
-We used MATLAB R2025b on Apple silicon. The comparisons require Statistics and Machine Learning Toolbox for MATLAB’s `lasso` (dense datasets) and a compatible glmnet MEX file. The repository includes the Apple silicon build.
+We used MATLAB R2025b on Apple silicon. The comparisons require Statistics and Machine Learning Toolbox for MATLAB’s `lasso` (dense datasets) and a compatible glmnet MEX file. The repository includes the Apple silicon build and [instructions for rebuilding it](docs/glmnet.md). Other platforms require a compatible build.
 
 From the repository root in MATLAB, run
 
@@ -96,18 +100,6 @@ run('results/figures/prepare_manuscript_figures.m')
 The second command exports the twelve panels of Figures 1 and 2 as vector PDFs at manuscript size in `results/figures/manuscript/`. To use the saved `.fig` files without rerunning the experiments, run just the second command.
 
 FISTA uses warm starts, screening, and adaptive gradient restart. A small relative change in the residual triggers an optimality check. Before declaring convergence, FISTA also checks dual feasibility for the columns excluded by screening.
-
-## Rebuild glmnet on Apple silicon
-
-We recompiled the [glmnet MATLAB interface](https://github.com/junyangq/glmnet-matlab) and Fortran solver in double precision. The original Intel Mac binary converted Gaussian solver inputs to single precision. The included `glmnetMex.mexmaca64` targets Apple silicon. Other platforms require a compatible build.
-
-With GNU Fortran and the Xcode Command Line Tools installed, run this command in a terminal from the repository root. Adjust the MATLAB path as needed.
-
-```sh
-bash external/build_glmnet_macos.sh /Applications/MATLAB_R2025b.app
-```
-
-The [build script](external/build_glmnet_macos.sh) adapts the gateway’s argument handling and vectorizes four dot products in the dense Gaussian solver (`elnet2`) using OpenMP SIMD. This can change the order of summation. The script works on temporary copies of the Fortran files and leaves the sparse solver’s source unchanged.
 
 ## Citation
 
